@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sphéro – visites 360° pour la classe</title>
+<meta name="description" content="Afficher et partager des photos 360° annotées et des parcours de sphère en sphère. Gratuit, sans compte, sans installation.">
+<link rel="stylesheet" href="lib/psv/core.css">
+<link rel="stylesheet" href="lib/psv/markers-plugin.css">
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #1d1d1f; --muted: #6b6b70;
+    --line: #e3e1dc; --accent: #1f6feb; --danger: #c62828; --ok: #1a7f37;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Message d'erreur, toujours visible */
+  #errBox { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1000; width: min(640px, calc(100% - 20px));
+    background: #ffebe9; color: #82071e; border: 1px solid #f5c2c0; border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+
+  /* ---------- Accueil ---------- */
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+  header h1 { margin: 0 0 4px; font-size: 28px; }
+  header p { margin: 0 0 24px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .card > p { margin: 0 0 10px; color: var(--muted); }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+  input[type=url], input[type=text] { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .btn, button.btn { display: inline-block; font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .soon { color: var(--muted); font-size: 14px; }
+
+  /* ---------- Visite ---------- */
+  body.mode-visite { background: #111; overflow: hidden; }
+  #app { position: fixed; inset: 0; color: #1d1d1f; }
+  .sp-viewer { position: absolute; inset: 0; }
+  .sp-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 110; pointer-events: none; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 8px; padding: 10px; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  .sp-titles { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); min-width: 0; }
+  .sp-title { display: block; font-size: 16px; font-weight: 700; }
+  .sp-scene { display: block; font-size: 13px; opacity: .9; }
+  .sp-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
+  .sp-btn { border: 0; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; background: rgba(255,255,255,.92);
+    color: #1d1d1f; box-shadow: 0 1px 4px rgba(0,0,0,.3); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
+  .sp-btn:hover { background: #fff; }
+  @media (max-width: 560px) { .sp-btn span { display: none; } }
+  .sp-credit { position: absolute; left: 8px; bottom: 46px; z-index: 105; max-width: 70%; font-size: 11px; color: #fff; background: rgba(0,0,0,.45); padding: 2px 7px; border-radius: 4px; }
+  .sp-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 115; background: rgba(0,0,0,.7); color: #fff;
+    padding: 10px 18px; border-radius: 999px; max-width: calc(100% - 30px); text-align: center; }
+  .sp-flat { position: absolute; inset: 0; z-index: 108; background: #111; display: flex; align-items: center; justify-content: center; text-align: center; padding: 70px 20px 20px; color: #fff; overflow: auto; }
+  .sp-flat h2 { margin: 0 0 8px; }
+  .sp-flat img { max-width: 100%; max-height: 55vh; border-radius: 8px; margin-top: 10px; }
+  .sp-veil { position: absolute; inset: 0; z-index: 112; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.2); border: 0; color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
+  .sp-veil span { background: rgba(0,0,0,.65); padding: 10px 18px; border-radius: 999px; }
+
+  /* Points */
+  .sp-pt { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font-weight: 700;
+    font-size: 20px; line-height: 1; color: #fff; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); cursor: pointer; transition: transform .15s; }
+  .psv-marker:hover .sp-pt { transform: scale(1.15); }
+  .sp-pt--i { background: #1f6feb; }
+  .sp-pt--g { background: #2da44e; }
+  .sp-list .sp-pt { width: 26px; height: 26px; font-size: 14px; border-width: 2px; box-shadow: none; flex: none; }
+
+  /* Fenêtre de détail */
+  .sp-dialog { position: absolute; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); padding: 16px; }
+  .sp-card { position: relative; background: #fff; border-radius: 14px; width: min(540px, 100%); max-height: 100%; overflow: auto; padding: 22px 22px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.4); outline: none; }
+  .sp-card h2 { margin: 0 34px 10px 0; font-size: 19px; outline: none; }
+  .sp-card p { margin: 8px 0; }
+  .sp-meta { color: #6b6b70; font-size: 13px; }
+  .sp-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #f0f2f4; font-size: 16px; cursor: pointer; }
+  .sp-media { display: block; max-width: 100%; max-height: 45vh; margin: 6px auto 10px; border-radius: 8px; }
+  .sp-link { font-weight: 600; }
+  .sp-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .sp-list button { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid #d0d7de; background: #f6f8fa; font: inherit; cursor: pointer; color: inherit; }
+  .sp-list button[aria-current="true"] { border-color: var(--accent); font-weight: 600; }
+  .psv-container { color: rgba(255,255,255,.92); }
+</style>
+</head>
+<body>
+<div id="errBox" role="alert" hidden></div>
+
+<!-- Accueil (provisoire : l'éditeur viendra à l'étape 3) -->
+<main id="accueil" class="wrap" hidden>
+  <header>
+    <h1>Sphéro</h1>
+    <p>Photos 360° annotées et parcours de sphère en sphère, pour la classe. Gratuit, sans compte, sans installation.</p>
+  </header>
+  <section class="card">
+    <h2>Afficher une photo 360°</h2>
+    <p>Collez le lien de partage d'une photo 360° (Dropbox, Google Drive, Nextcloud ou lien direct).</p>
+    <form id="formSphere">
+      <label for="inSphere">Lien de la photo</label>
+      <input type="url" id="inSphere" required placeholder="https://www.dropbox.com/scl/fi/…">
+      <label for="inTitre">Titre (facultatif)</label>
+      <input type="text" id="inTitre">
+      <div class="row"><button class="btn primary">Créer le lien</button></div>
+    </form>
+    <div id="outSphere"></div>
+  </section>
+  <section class="card">
+    <h2>Ouvrir un fichier de visite (lien court)</h2>
+    <p>Collez le lien de partage d'un fichier <code>visite.json</code> rangé dans votre Dropbox à côté des photos.</p>
+    <form id="formJson">
+      <label for="inJson">Lien du fichier de visite</label>
+      <input type="url" id="inJson" required placeholder="https://www.dropbox.com/scl/fi/…/visite.json?…">
+      <div class="row"><button class="btn primary">Créer le lien</button></div>
+    </form>
+    <div id="outJson"></div>
+  </section>
+  <p class="soon">L'éditeur de visites (points, passages, partage, QR code) arrive bientôt. · <a href="test.html">Page de test de compatibilité</a></p>
+</main>
+
+<!-- Visite -->
+<div id="app" hidden>
+  <div class="sp-viewer"></div>
+  <header class="sp-bar">
+    <div class="sp-titles"><span class="sp-title"></span><span class="sp-scene"></span></div>
+    <div class="sp-actions">
+      <button type="button" class="sp-btn sp-btn-scenes" hidden>☰ <span>Sphères</span></button>
+      <button type="button" class="sp-btn sp-btn-points" hidden>◎ <span>Points</span></button>
+      <button type="button" class="sp-btn sp-btn-info" aria-label="À propos de cette visite" hidden>ⓘ</button>
+      <a class="sp-btn sp-open" target="_blank" rel="noopener" hidden>⤢ <span>Ouvrir en grand</span></a>
+    </div>
+  </header>
+  <div class="sp-credit" hidden></div>
+  <div class="sp-loading" role="status" aria-live="polite" hidden></div>
+  <div class="sp-flat" hidden></div>
+  <button type="button" class="sp-veil" hidden><span>Toucher pour explorer en 360°</span></button>
+  <div class="sp-dialog" role="dialog" aria-modal="true" hidden>
+    <div class="sp-card" tabindex="-1">
+      <button type="button" class="sp-close" aria-label="Fermer">✕</button>
+      <div class="sp-card-body"></div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.min.js",
+  "@photo-sphere-viewer/core": "./lib/psv/core.js",
+  "@photo-sphere-viewer/markers-plugin": "./lib/psv/markers-plugin.js",
+  "@photo-sphere-viewer/dual-fisheye-adapter": "./lib/psv/dual-fisheye-adapter.js"
+} }
+</script>
+<script>
+  // Si un script ne se charge pas, on le dit au lieu d'afficher une page vide.
+  window.addEventListener('error', function (e) {
+    var t = e.target, b = document.getElementById('errBox');
+    if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) { b.textContent = '⚠️ Fichier introuvable sur le site : ' + (t.src || t.href); b.hidden = false; }
+  }, true);
+</script>
+<script src="lib/fflate.min.js"></script>
+<script src="js/lien.js"></script>
+<script src="js/lecteur.js"></script>
+</body>
+</html>

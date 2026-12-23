@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "t": "Démo Sphéro",
+  "d": "Visite de démonstration : deux sphères reliées par des passages, avec des points d'information.\nLa première photo est hébergée sur Dropbox, la seconde sur Google Drive.",
+  "a": "C. Foveau",
+  "l": "CC BY-SA 4.0",
+  "s": [
+    {
+      "n": "Sphère Dropbox",
+      "u": "https://www.dropbox.com/scl/fi/ber04o9uvibdactne7bh1/GS__0021.JPG?rlkey=e2qnu6fo1dovnwji29ysntqny&st=yhengbk8&dl=0",
+      "c": "Photo hébergée sur Dropbox",
+      "k": [
+        { "x": "i", "y": -0.5, "p": 0.05, "t": "Un point d'information", "d": "Un clic sur un point ouvre ce cadre : un titre, un texte, éventuellement une image et un lien.\nLa position des points de cette démo est arbitraire : l'éditeur permettra de les placer où l'on veut.", "h": "https://cfoveau.github.io/avant-apres/" },
+        { "x": "g", "y": 0.6, "p": -0.1, "t": "Aller vers la sphère Google Drive", "g": 1 }
+      ]
+    },
+    {
+      "n": "Sphère Google Drive",
+      "u": "https://drive.google.com/file/d/1olEklRG_cvPfQQ4We4CgG6Qq0ygFo0Cq/view?usp=sharing",
+      "c": "Photo hébergée sur Google Drive",
+      "y": 1.2,
+      "k": [
+        { "x": "i", "y": 1.2, "p": 0.2, "t": "Même photo, autre hébergeur", "d": "Cette sphère vient de Google Drive. Le passage vert ramène à la sphère Dropbox." },
+        { "x": "g", "y": 2.4, "p": -0.1, "t": "Retour à la sphère Dropbox", "g": 0 }
+      ]
+    }
+  ]
+}

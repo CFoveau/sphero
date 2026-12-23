@@ -379,7 +379,7 @@ async function onTestImage() {
     if (r.best) {
       if (blobUrl) URL.revokeObjectURL(blobUrl);
       blobUrl = URL.createObjectURL(r.best.blob); // déjà téléchargée : pas de second téléchargement
-      showSphere($('#viewer'), blobUrl, (ok) => { r.psv = ok; updateReport(); if (!ok) toast('La visionneuse n’a pas pu afficher la sphère.'); });
+      showSphere($('#viewer'), blobUrl, (ok) => { if (location.protocol === 'file:') return; r.psv = ok; updateReport(); if (!ok) toast('La visionneuse n’a pas pu afficher la sphère.'); });
     } else if (r.plainOnly) {
       $('#imgOut').insertAdjacentHTML('beforeend', `<img class="flat" src="${esc(r.plainOnly.url)}" referrerpolicy="no-referrer" alt="Aperçu à plat de la photo">`);
     }
@@ -471,7 +471,7 @@ function updateReport() {
   for (const r of results) {
     if (r.kind === 'photo') {
       L.push('', `PHOTO – ${r.service} : ${r.best ? 'COMPATIBLE 360°' : r.plainOnly ? 'image OK mais PAS de CORS' : 'NE SE CHARGE PAS'}` +
-        (r.psv === false ? ' (échec de la visionneuse)' : ''));
+        (r.psv === false ? ' (échec de la visionneuse)' : '') + (location.protocol === 'file:' ? ' (sphère non affichée : page ouverte en local)' : ''));
       if (r.best || r.plainOnly) L.push('  ' + ratioText((r.best || r.plainOnly).w, (r.best || r.plainOnly).h) + (r.size ? ' · ' + r.size : ''));
       r.tested.forEach((t) => L.push(`  - ${shortUrl(t.url)} : image ${t.plain ? 'oui' : 'non'}, CORS ${t.cors ? 'oui' : 'non'}`));
     } else {
